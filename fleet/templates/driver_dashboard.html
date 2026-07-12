@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-5 fw-bold">Driver Terminal: {{ request.user.username }}</h1>
+        <button id="darkModeToggle" class="btn btn-outline-secondary">Toggle Dark Mode</button>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <h3 class="mb-3 text-warning border-bottom border-warning pb-2">Pending Requests</h3>
+            
+            {% for trip in trips %}
+                {% if trip.status == 'Draft' %}
+                <div class="card shadow-sm border-0 mb-3 border-start border-warning border-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title mb-0">New Ride Request</h5>
+                            <span class="badge bg-warning text-dark">Waiting for you</span>
+                        </div>
+                        <p class="mb-1"><strong>Passenger:</strong> {{ trip.passenger.username }}</p>
+                        <p class="mb-1"><strong>From:</strong> {{ trip.source }}</p>
+                        <p class="mb-1"><strong>To:</strong> {{ trip.destination }}</p>
+                        <div class="text-muted small mb-3">
+                            Cargo: {{ trip.cargo_weight }} kg | Distance: {{ trip.planned_distance }} km
+                        </div>
+                        
+                        <a href="{% url 'accept_ride' trip.id %}" class="btn btn-success w-100 fw-bold shadow-sm">
+                            Accept Ride
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <h3 class="mb-3 text-primary border-bottom border-primary pb-2">Your Active Trip</h3>
+            
+            {% for trip in trips %}
+                {% if trip.status == 'Dispatched' %}
+                <div class="card shadow-sm border-0 mb-3 border-start border-primary border-4 bg-primary bg-opacity-10">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title mb-0">Currently En Route</h5>
+                            <span class="badge bg-primary">On Trip</span>
+                        </div>
+                        <p class="mb-1"><strong>Passenger:</strong> {{ trip.passenger.username }}</p>
+                        <p class="mb-1 text-primary fw-bold"><strong>Destination:</strong> {{ trip.destination }}</p>
+                        <p class="mb-1"><strong>Vehicle:</strong> {{ trip.vehicle.name_model }} ({{ trip.vehicle.registration_number }})</p>
+                        
+                        <div class="mt-4">
+                            <a href="{% url 'complete_ride' trip.id %}" class="btn btn-primary w-100 fw-bold shadow-sm">
+                                Complete Trip & Return to Available
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('darkModeToggle').addEventListener('click', () => {
+        const htmlElement = document.documentElement;
+        if (htmlElement.getAttribute('data-bs-theme') === 'light') {
+            htmlElement.setAttribute('data-bs-theme', 'dark');
+        } else {
+            htmlElement.setAttribute('data-bs-theme', 'light');
+        }
+    });
+</script>
+</body>
+</html>
